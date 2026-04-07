@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="manage-container">
+    <div class="manage-header">
+        <h1><i class="fas fa-cogs"></i> Manage Form Fields</h1>
+        <p>Add, remove, or reorder form fields</p>
+    </div>
+    
+    <div class="current-fields">
+        <h2><i class="fas fa-list"></i> Current Fields</h2>
+        
+        <form method="POST" id="reorderForm">
+            <input type="hidden" name="action" value="reorder">
+            <div id="fieldsList" class="fields-list">
+                {% for field in fields %}
+                <div class="field-item" data-field="{{ field.name }}">
+                    <div class="field-info">
+                        <i class="fas fa-grip-vertical drag-handle"></i>
+                        <span class="field-label">{{ field.label }}</span>
+                        <span class="field-name">({{ field.name }})</span>
+                        <span class="field-type">{{ field.type }}</span>
+                        {% if field.required %}
+                        <span class="required-badge">Required</span>
+                        {% endif %}
+                        {% if field.options %}
+                        <span class="options-badge">Options: {{ field.options|join(', ') }}</span>
+                        {% endif %}
+                    </div>
+                    <button type="button" class="remove-field-btn" data-field="{{ field.name }}">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                    <input type="hidden" name="field_order[]" value="{{ field.name }}">
+                </div>
+                {% endfor %}
+            </div>
+            
+            <button type="submit" class="save-order-btn">
+                <i class="fas fa-save"></i> Save Field Order
+            </button>
+        </form>
+    </div>
+    
+    <div class="add-field-form">
+        <h2><i class="fas fa-plus-circle"></i> Add New Field</h2>
+        
+        <form method="POST" class="add-form" id="addFieldForm">
+            <input type="hidden" name="action" value="add">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="field_name">Field Name (Internal):</label>
+                    <input type="text" id="field_name" name="field_name" required 
+                           placeholder="e.g., email_address" class="form-control">
+                    <small>Use lowercase with underscores (no spaces)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="field_label">Field Label:</label>
+                    <input type="text" id="field_label" name="field_label" required 
+                           placeholder="e.g., Email Address" class="form-control">
+                    <small>Display name shown to users</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="field_type">Field Type:</label>
+                    <select id="field_type" name="field_type" class="form-control" required>
+                        <option value="text">Text</option>
+                        <option value="email">Email</option>
+                        <option value="tel">Phone Number</option>
+                        <option value="date">Date</option>
+                        <option value="textarea">Text Area</option>
+                        <option value="number">Number</option>
+                        <option value="radio">Radio (Single Choice)</option>
+                        <option value="checkbox">Checkbox (Single)</option>
+                        <option value="multicheckbox">Multiple Checkbox</option>
+                    </select>
+                </div>
+                
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" name="required" id="required">
+                        <span class="checkmark"></span>
+                        Required Field
+                    </label>
+                </div>
+            </div>
+
+            <!-- Options field (shown only for radio/multicheckbox) -->
+            <div class="form-group" id="options-group" style="display: none;">
+                <label for="field_options">Options (one per line):</label>
+                <textarea id="field_options" name="field_options" class="form-control" rows="4" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                <small>Each option will appear as a separate choice.</small>
+            </div>
+            
+            <button type="submit" class="add-field-btn">
+                <i class="fas fa-plus"></i> Add Field
+            </button>
+        </form>
+    </div>
+    
+    <div class="remove-field-form hidden" id="removeForm">
+        <h2><i class="fas fa-exclamation-triangle"></i> Remove Field</h2>
+        <p>Are you sure you want to remove this field?</p>
+        <form method="POST">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="field_name" id="removeFieldName">
+            
+            <div class="confirmation-actions">
+                <button type="submit" class="confirm-remove-btn">
+                    <i class="fas fa-check"></i> Yes, Remove
+                </button>
+                <button type="button" id="cancelRemove" class="cancel-btn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle options field based on selected type
+    const typeSelect = document.getElementById('field_type');
+    const optionsGroup = document.getElementById('options-group');
+    
+    function toggleOptions() {
+        const selectedType = typeSelect.value;
+        if (selectedType === 'radio' || selectedType === 'multicheckbox') {
+            optionsGroup.style.display = 'block';
+            document.getElementById('field_options').required = true;
+        } else {
+            optionsGroup.style.display = 'none';
+            document.getElementById('field_options').required = false;
+        }
+    }
+    
+    typeSelect.addEventListener('change', toggleOptions);
+    toggleOptions(); // initial call
+});
+</script>
+{% endblock %}

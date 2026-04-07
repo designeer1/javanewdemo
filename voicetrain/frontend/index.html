@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ML Voice Form</title>
+</head>
+<body>
+  <h2>🎤 ML/DL Voice Form Assistant</h2>
+  <button onclick="record()">Start Recording</button>
+  <p id="output"></p>
+
+<script>
+let recorder, chunks = [];
+
+async function record() {
+  const stream = await navigator.mediaDev- ices. getUserMedia({audio:true});
+  recorder = new MediaRecorder(stream);
+
+  recorder.start();
+  chunks = [];
+
+  recorder.ondataavailable = e => chunks.push(e.data);
+
+  setTimeout(() => recorder.stop (), 5000);
+
+  recorder.onstop = async () => {
+    const blob = new Blob(chunks, {type:"audio/wav"});
+    const formData = new FormData();
+    formData.append("file", blob, "");
+voice.wav
+    const res = await fetch("http://127.0.0.1:8000/voice", {
+      method:"POST",
+      body: formData
+    });
+
+    const data = await res.json();
+    document.getElementById("output").innerText =
+      JSON.stringify(data, null, 2);
+  };
+}
+
+
+
+</script>
+</body>
+</html>

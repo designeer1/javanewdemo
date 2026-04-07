@@ -1,0 +1,33 @@
+{
+  "form_id": "intern_form",
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "question": "What is your name?"          
+    },
+    {
+
+
+      "id": "gender",
+      "type": "radio",
+      "question": "What is your gender?",
+      "options": ["Male", "Female", "Other"]
+    },
+  {
+
+
+
+
+    yy
+     
+
+
+
+
+      "id": "hobbies",
+      "type": "checkbox",
+      "question": "What are your hobbies?",
+      "options": ["Cricket", "Football", "Singing", "Guitar"]
+      }    ]
+}

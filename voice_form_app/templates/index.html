@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h1><i class="fas fa-file-alt"></i> Voice Form Assistant</h1>
+        <p>Fill the form using voice commands or manually</p>
+    </div>
+    
+    <div class="voice-controls">
+        <button id="startVoiceBtn" class="voice-btn">
+            <i class="fas fa-microphone"></i>
+            <span>Start Voice Assistant</span>
+        </button>
+        
+        <div id="voiceAnimation" class="voice-animation hidden">
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <div class="wave"></div>
+            <span>Listening... Speak now</span>
+        </div>
+    </div>
+    
+    <form id="voiceForm" class="voice-form">
+        {% for field in fields %}
+        <div class="form-group" data-field-type="{{ field.type }}">
+            <label>
+                {{ field.label }}
+                {% if field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            
+            {% if field.type == 'textarea' %}
+                <textarea 
+                    id="{{ field.name }}" 
+                    name="{{ field.name }}"
+                    {% if field.required %}required{% endif %}
+                    placeholder="Speak or type {{ field.label|lower }}..."
+                    class="form-control"
+                    rows="3"></textarea>
+            
+            {% elif field.type == 'checkbox' %}
+                <div class="checkbox-wrapper">
+                    <input 
+                        type="checkbox" 
+                        id="{{ field.name }}" 
+                        name="{{ field.name }}"
+                        {% if field.required %}required{% endif %}
+                        class="form-checkbox">
+                    <label for="{{ field.name }}" class="checkbox-label">Yes / True</label>
+                </div>
+            
+            {% elif field.type == 'radio' and field.options %}
+                <div class="radio-group">
+                    {% for option in field.options %}
+                    <div class="radio-wrapper">
+                        <input 
+                            type="radio" 
+                            id="{{ field.name }}_{{ loop.index }}" 
+                            name="{{ field.name }}" 
+                            value="{{ option }}"
+                            {% if field.required and loop.first %}required{% endif %}>
+                        <label for="{{ field.name }}_{{ loop.index }}">{{ option }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            
+            {% elif field.type == 'multicheckbox' and field.options %}
+                <div class="multicheckbox-group">
+                    {% for option in field.options %}
+                    <div class="checkbox-wrapper">
+                        <input 
+                            type="checkbox" 
+                            id="{{ field.name }}_{{ loop.index }}" 
+                            name="{{ field.name }}[]" 
+                            value="{{ option }}">
+                        <label for="{{ field.name }}_{{ loop.index }}">{{ option }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            
+            {% else %}
+                {# Default text-based inputs #}
+                <input 
+                    type="{{ field.type }}" 
+                    id="{{ field.name }}" 
+                    name="{{ field.name }}"
+                    {% if field.required %}required{% endif %}
+                    placeholder="Speak or type {{ field.label|lower }}..."
+                    class="form-control"
+                    {% if field.type == 'date' %}
+                    value="{{ now.strftime('%Y-%m-%d') if now else '' }}"
+                    {% endif %}>
+            {% endif %}
+            
+            <button type="button" class="field-voice-btn" data-field="{{ field.name }}">
+                <i class="fas fa-microphone"></i>
+            </button>
+        </div>
+        {% endfor %}
+        
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i> Submit Form
+            </button>
+            <button type="button" id="clearForm" class="clear-btn">
+                <i class="fas fa-redo"></i> Clear All
+            </button>
+        </div>
+    </form>
+    
+    <div id="responseMessage" class="response-message hidden"></div>
+</div>
+
+<div class="instructions">
+    <h3><i class="fas fa-info-circle"></i> How to use:</h3>
+    <ol>
+        <li>Click "Start Voice Assistant" to begin voice-guided form filling</li>
+        <li>The AI will ask for each field one by one</li>
+        <li>Speak clearly when responding</li>
+        <li>You can also click individual field microphone buttons</li>
+        <li>Click Submit when finished</li>
+    </ol>
+</div>
+{% endblock %}

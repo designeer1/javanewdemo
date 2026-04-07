@@ -1,0 +1,66 @@
+[
+  {
+    "name": "name",
+    "label": "Name",
+    "type": "text",
+    "required": true
+  },
+  {
+    "name": "mobileno",
+    "label": "Mobile Number",
+    "type": "tel",
+    "required": true
+  },
+  {
+    "name": "address",
+    "label": "Address",
+    "type": "text",
+    "required": true
+  },
+  {
+    "name": "problem",
+    "label": "Problem Description",
+    "type": "textarea",
+    "required": true
+  },
+  {
+    "name": "date",
+    "label": "Date",
+    "type": "date",
+    "required": true
+  },
+  {
+    "name": "enter_email",
+    "label": "email",
+    "type": "text",
+    "required": true
+  },
+  {
+    "name": "password",
+    "label": "password",
+    "type": "text",
+    "required": false
+  },
+  {
+    "name": "gender",
+    "label": "gender",
+    "type": "multicheckbox",
+    "required": false,
+    "options": [
+      "male",
+      "female",
+      "others"
+    ]
+  },
+  {
+    "name": "age",
+    "label": "age",
+    "type": "radio",
+    "required": false,
+    "options": [
+      "20",
+      "30-40",
+      "40-50"
+    ]
+  }
+]
